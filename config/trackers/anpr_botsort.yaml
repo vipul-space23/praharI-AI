@@ -1,0 +1,16 @@
+# BoT-SORT tracker for ANPR (used by src/anpr/vehicle_detector.py).
+# Compared to the default it keeps ids longer and also matches vehicles by LOOK (ReID),
+# and corrects for camera shake / PTZ moves (GMC). If this file can't be used,
+# the code falls back to anpr_bytetrack.yaml automatically.
+tracker_type: botsort
+track_high_thresh: 0.4    # strong boxes: first matching round
+track_low_thresh: 0.1     # weak boxes (partly hidden vehicle) still keep an existing id alive
+new_track_thresh: 0.5     # a NEW id is only made from a confident box (fewer junk ids)
+track_buffer: 90          # frames a lost vehicle is remembered (~3.5 s at 25 fps) before its id is dropped
+match_thresh: 0.8
+fuse_score: True
+gmc_method: sparseOptFlow # camera motion compensation
+proximity_thresh: 0.5
+appearance_thresh: 0.35   # ReID: max look difference to still be the same vehicle
+with_reid: True
+model: auto               # ReID features from the detector itself (no extra model download)

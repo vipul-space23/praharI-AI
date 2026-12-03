@@ -1,0 +1,210 @@
+# ============================================================================
+# SNAPSHOTS (picture + JSON log line). New cameras: OFF.
+#
+# 1) Switch on per camera:
+#      snapshot:
+#        persons: true    # people crossing lines IN/OUT -> snapshots/persons/in|out/
+#                         #                                 snapshots/persons.jsonl
+#        vehicles: true   # vehicles entering zones      -> snapshots/vehicles/
+#                         #                                 snapshots/vehicles.jsonl
+#
+# 2) Pick lines (only used when persons: true). Under a line:
+#      snapshot: [in, out]   IN and OUT   (same as no snapshot line)
+#      snapshot: [in]        only IN
+#      snapshot: [out]       only OUT
+#      snapshot: []          this line OFF
+#
+# 3) Pick what a zone catches (only used when vehicles: true). Under a zone:
+#      snapshot: [truck, bus, car, motorbike, red car, blue car]
+#
+# PERSON DOT (under counting:, global or per camera):
+#      count_point: center   dot at the middle of the body
+#      count_point: bottom   dot at the feet (bottom middle of the box)
+#
+# Restart run_count after changing this file.
+# ============================================================================
+max_width: 1280
+detector:
+  model: models/yolo11m.pt
+  conf: 0.1
+  imgsz: 1280
+  device: null
+tracker:
+  track_high_thresh: 0.4
+  track_low_thresh: 0.1
+  new_track_thresh: 0.4
+  track_buffer: 30
+  match_thresh: 0.8
+  fuse_score: true
+counting:
+  min_distance_px: 25.0
+  cooldown_frames: 10
+  min_move_px: 30.0
+  count_point: bottom
+site:
+  id: site1
+  timezone: Asia/Kolkata
+redis:
+  url: redis://127.0.0.1:6379/0
+  stream: pc:events
+  group: counter
+  stream_maxlen: 100000
+  keep_days: 35
+cameras:
+- id: cam1
+  name: Demo video
+  source: data/demo.mp4
+  enabled: true
+  snapshot:
+    persons: false
+    vehicles: false
+  lines:
+  - id: E1
+    a:
+    - 0.293
+    - 0.7755
+    b:
+    - 0.8815
+    - 0.3449
+    in_point:
+    - 0.6406
+    - 0.6181
+    role: both
+    counts_toward_total: true
+  zones:
+  - id: Z1
+    points:
+    - - 0.0612
+      - 0.2338
+    - - 0.3125
+      - 0.1042
+    - - 0.4023
+      - 0.4074
+    - - 0.1445
+      - 0.6227
+    - - 0.0612
+      - 0.2338
+    loiter_seconds: 20.0
+    grace_seconds: 3.0
+    snapshot:
+    - truck
+    - bus
+    - red car
+    - blue car
+  - id: Z2
+    points:
+    - - 0.6107
+      - 0.1991
+    - - 0.8737
+      - 0.2037
+    - - 0.8945
+      - 0.4514
+    - - 0.6146
+      - 0.544
+    loiter_seconds: 20.0
+    grace_seconds: 3.0
+  - id: Z3
+    points:
+    - - 0.3372
+      - 0.6829
+    - - 0.6094
+      - 0.6898
+    - - 0.457
+      - 0.9537
+    loiter_seconds: 20.0
+    grace_seconds: 3.0
+- id: cam2
+  name: TEl Gaucho | Soi 11 | Sukhumvit Road | Bangkok | Thailand | Live Street Webcam
+    (Youtube Live)
+  source: https://www.youtube.com/live/Q71sLS8h9a4
+  frame_stride: 2
+  enabled: true
+  snapshot:
+    persons: true
+    vehicles: false
+  lines:
+  - id: E1
+    a:
+    - 0.1375
+    - 0.6681
+    b:
+    - 0.175
+    - 0.9889
+    in_point:
+    - 0.082
+    - 0.8181
+    role: both
+    counts_toward_total: true
+  zones:
+  - id: Z1
+    points:
+    - - 0.1844
+      - 0.1306
+    - - 0.2234
+      - 0.3139
+    - - 0.7727
+      - 0.3014
+    - - 0.8484
+      - 0.1097
+    loiter_seconds: 20.0
+    grace_seconds: 3.0
+    snapshot: []
+  - id: Z2
+    points:
+    - - 0.5086
+      - 0.6972
+    - - 0.6305
+      - 0.9472
+    - - 0.7805
+      - 0.7653
+    - - 0.6844
+      - 0.5681
+    - - 0.5094
+      - 0.6125
+    loiter_seconds: 20.0
+    grace_seconds: 3.0
+    snapshot: []
+- id: cam3
+  name: New YouTube live camera
+  source: https://www.youtube.com/live/GnOIWxtAhaw
+  frame_stride: 2
+  enabled: true
+  snapshot:
+    persons: false
+    vehicles: false
+  lines: []
+  zones: []
+- id: live1
+  name: Real IP camera 192.168.1.180
+  source: rtsp://admin:Admin%402026@192.168.1.180:554/live/0/MAIN
+  enabled: true
+  snapshot:
+    persons: false
+    vehicles: false
+  lines:
+  - id: E1
+    a:
+    - 0.7352
+    - 0.8681
+    b:
+    - 0.9016
+    - 0.9764
+    in_point:
+    - 0.8852
+    - 0.8389
+    role: both
+    counts_toward_total: true
+  zones:
+  - id: Z1
+    points:
+    - - 0.2227
+      - 0.2167
+    - - 0.2602
+      - 0.8556
+    - - 0.632
+      - 0.7319
+    - - 0.5484
+      - 0.1833
+    loiter_seconds: 20.0
+    grace_seconds: 3.0
+    snapshot: []

@@ -1,0 +1,8 @@
+# ByteTrack fallback for ANPR (used if anpr_botsort.yaml can't be loaded).
+tracker_type: bytetrack
+track_high_thresh: 0.4
+track_low_thresh: 0.1
+new_track_thresh: 0.5
+track_buffer: 90          # frames a lost vehicle is remembered before its id is dropped
+match_thresh: 0.8
+fuse_score: True

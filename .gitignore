@@ -1,0 +1,51 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# ---------- Virtual env ----------
+.venv/
+venv/
+env/
+
+# ---------- Secrets (passwords, cookies) ----------
+.env
+.env.*
+cookies.txt
+
+# ---------- Editor / tools ----------
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+.DS_Store
+
+# ---------- Models (big files, download them - see README) ----------
+models/*.pt
+models/insightface/
+
+# ---------- Videos and private photos ----------
+*.mp4
+*.avi
+*.mkv
+*.mov
+data/faces/
+data/history_sheeters/*
+data/history_sheeters_vehicles/*
+!data/history_sheeters/.gitkeep
+!data/history_sheeters_vehicles/.gitkeep
+
+# ---------- Everything the app writes ----------
+storage/
+output/
+snapshots/
+tests/crops/
+*.db
+*.db-wal
+*.db-shm
+*.jsonl
+*.log
+
+# ---------- Old archive (not part of the app) ----------
+researcch/

@@ -1,0 +1,96 @@
+# ============================================================================
+# ANPR (number plate) cameras.  Separate from cameras.yaml (people counting).
+#
+# Every camera is OFF unless you write  enabled: true
+#
+# source can be:
+#   data/ANPR.mp4                                   video file (simulation / test)
+#   rtsp://${CAM2_USER}:${CAM2_PASS}@192.168.1.20:554/Streaming/Channels/101
+#                                                   real IP camera (password from env vars)
+#   https://www.youtube.com/live/XXXX               YouTube live
+#   0                                               webcam
+#
+# Run:   python -m src.anpr.run_anpr --camera cam1
+# ============================================================================
+
+settings:
+  vehicle_model: models/yolo11m.pt
+  plate_model: models/plate_yolo11s.pt
+  vehicle_conf: 0.4          # vehicle detector confidence
+  plate_conf: 0.4            # plate detector confidence
+  min_vehicle_width: 80      # px, smaller vehicles are ignored (plate too small to read)
+  min_frames: 8              # a vehicle must be seen in this many frames (removes flicker)
+  track_end_seconds: 2.0     # vehicle not seen for this long = it left -> OCR + save row
+  top_plates: 3              # best plate photos per vehicle sent to OCR
+  max_width: 1920            # frames wider than this are shrunk (plates need pixels, keep it big)
+
+  # Plate is read on MANY frames while the vehicle is tracked; the best read is kept and updated
+  # when a better one arrives (shown live on the box). Best = most total confidence, longer text wins ties.
+  recognition_threshold: 0.6 # OCR confidence below this = read thrown away
+  min_plate_length: 6        # reads shorter than this = junk, thrown away
+  ocr_every_frames: 3        # OCR a vehicle's plate at most every 3rd frame (speed)
+  ocr_max_reads: 12          # max OCR tries per vehicle
+  merge_same_plate_seconds: 30   # same plate again within 30 s = same car with a new id -> 1 row, not 2
+
+  # Tracking: keep ONE id per vehicle.
+  tracker: config/trackers/anpr_botsort.yaml   # BoT-SORT + ReID (look) + camera-motion fix; auto-falls back to ByteTrack
+  track_low_conf: 0.1        # weak boxes (partly hidden vehicle) keep its id alive; new ids still need vehicle_conf
+  relink:                    # tracker gave a new id anyway? join it back to the vehicle that was just lost
+    enabled: true
+    max_distance: 1.0        # must appear within 1 vehicle-width of where the lost one was heading
+    max_size_ratio: 1.6      # about the same size
+    min_similarity: 0.5      # same colours (1.0 = identical)
+
+  # Red circle + "NO NUMBER PLATE" warning. Only when the vehicle was seen CLEARLY and no plate was there.
+  # Blurry / hidden / far / side-view frames never count, so they never give a warning (-> plate_check = not_checked).
+  no_plate_alarm:
+    enabled: true
+    min_width: 250           # px: vehicle must be this wide (close enough to see a plate)
+    min_sharpness: 60        # blur check on the vehicle photo (lower = allow more blur)
+    max_overlap: 0.10        # vehicle covered more than 10% by another vehicle = blocked
+    edge_margin: 5           # px: vehicle touching the frame edge = cut off, plate may be outside
+    max_aspect: {car: 1.8, bus: 1.8, truck: 1.8, motorcycle: 1.0}   # width/height; wider = side view
+    clear_frames: 6          # clear frames with no plate needed before the warning (raise = fewer false alarms)
+    max_hint: 0.15           # any plate-like box scoring above this = plate probably there (dirty / covered)
+    banner_seconds: 4        # warning stays on screen this long after the vehicle leaves
+
+  # Vehicle History Sheeters: WANTED plates -> red box + red banner + scene snapshot + DB row.
+  # List = photos / plates.txt in data/history_sheeters_vehicles, loaded with:
+  #   python -m src.anpr.vehicle_sheeters sync
+  sheeters:
+    enabled: true
+    confirm_reads: 2         # 2 OCR reads must match the same wanted plate (1 bad read never alerts)
+    near_min_length: 6       # 1 character off is allowed only for reads of 6+ characters
+    reload_seconds: 30       # new photos synced while running are picked up within 30 s
+    realert_seconds: 60      # same plate gets a new track id within 60 s = same visit, no 2nd alert
+    banner_seconds: 6        # red banner stays this long after the vehicle leaves
+
+cameras:
+- id: cam1
+  name: Gate simulation (ANPR test video)
+  source: data/ANPR.mp4
+  enabled: true
+
+- id: cam_noplate
+  name: No-plate test video
+  source: data/no-anpr.mp4
+  enabled: true
+
+- id: cam_anpr2
+  name: ANPR test video 2
+  source: data/anpr2.mp4
+  enabled: true
+
+# YouTube camera: replace the link with any YouTube video / live link and run  --camera cam_youtube
+# (plays as a stream; for a normal video better use:  --video <link>  which downloads it once, no skipped frames)
+- id: cam_youtube
+  name: YouTube test
+  source: https://youtu.be/_5nGL47gNzo
+  enabled: true
+
+# Example of a real camera (copy, fill in, set enabled: true):
+# - id: cam2
+#   name: Main gate
+#   source: rtsp://${CAM2_USER}:${CAM2_PASS}@192.168.1.20:554/Streaming/Channels/101
+#   frame_stride: 2
+#   enabled: false

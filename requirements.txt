@@ -1,0 +1,27 @@
+# Install the GPU build of torch FIRST (see README, step 3), then:
+#   pip install -r requirements.txt
+
+# AI / vision
+torch
+torchvision
+ultralytics
+opencv-python
+numpy
+
+# Face recognition
+insightface
+onnxruntime-gpu
+
+# Number plates (ANPR)
+paddlepaddle
+paddleocr
+
+# Config, video links, Redis
+pydantic
+PyYAML
+tzdata
+yt-dlp
+redis
+
+# Tests
+pytest
