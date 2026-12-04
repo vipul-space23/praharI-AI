@@ -40,6 +40,7 @@ data/history_sheeters_vehicles/*
 storage/
 output/
 snapshots/
+!src/snapshots/
 tests/crops/
 *.db
 *.db-wal
